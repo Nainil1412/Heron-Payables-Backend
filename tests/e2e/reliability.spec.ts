@@ -72,6 +72,7 @@ async function setup(page: Page, role = 'Clerk') {
   await page.route('**/api/**', async (route) => {
     const request = route.request(),
       path = new URL(request.url()).pathname;
+    if (path.endsWith('/document')) { await route.fulfill({ path: 'samples/sample-1.pdf', contentType: 'application/pdf' }); return; }
     let body: any = [];
     if (path === '/api/me') {
       if (request.method() === 'PATCH') {

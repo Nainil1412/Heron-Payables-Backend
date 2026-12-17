@@ -16,6 +16,10 @@ async function login(page: Page, role = 'admin', org = 'northstar') {
   await expect(page.getByRole('heading', { name: 'A little clarity.' })).toBeVisible();
   sessions.set(who, await page.context().cookies());
 }
+async function choose(page: Page, label: string, option: string) {
+  await page.getByRole('combobox', { name: label, exact: true }).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
+}
 async function navigate(page: Page, name: string) {
   const menu = page.getByRole('button', { name: 'Open navigation' });
   if (await menu.isVisible()) await menu.click();
@@ -37,7 +41,7 @@ test('login, dashboard, navigation, responsive layout and logout', async ({ page
   );
   await navigate(page, 'Invoices');
   await expect(page.getByRole('heading', { name: 'Invoices', exact: true })).toBeVisible();
-  await page.getByLabel('Filter by state').selectOption('Approved');
+  await choose(page, 'Filter by state', 'Approved');
   await expect(page.locator('tbody tr').first()).toContainText('Approved');
   await navigate(page, 'Reports');
   await expect(page.getByRole('heading', { name: 'Aged payables' })).toBeVisible();
@@ -75,9 +79,13 @@ test('upload, correct, submit, approve and record payment', async ({ page, brows
   await page.getByLabel('Invoice PDF').setInputFiles(path.resolve('samples/sample-1.pdf'));
   await page.getByRole('button', { name: 'Upload and process' }).click();
   await expect(page.getByRole('heading', { name: 'KL-3307' })).toBeVisible({ timeout: 45000 });
-  const pdfFrame = page.locator('iframe[title="Original invoice PDF"]');
+  const pdfFrame = page.locator('.pdf-preview');
   await expect(pdfFrame).toBeVisible();
-  const documentUrl = await pdfFrame.getAttribute('src');
+  await expect(pdfFrame.locator('canvas')).toBeVisible();
+  await expect(pdfFrame.getByRole('status')).toHaveCount(0);
+  await expect(pdfFrame.getByRole('alert')).toHaveCount(0);
+  expect(await pdfFrame.locator('canvas').evaluate((canvas) => (canvas as HTMLCanvasElement).width)).toBeGreaterThan(100);
+  const documentUrl = await page.getByRole('link', { name: 'Open PDF' }).getAttribute('href');
   const documentResponse = await page.request.get(documentUrl!);
   expect(documentResponse.status()).toBe(200);
   expect(documentResponse.headers()['content-type']).toContain('application/pdf');
@@ -87,7 +95,7 @@ test('upload, correct, submit, approve and record payment', async ({ page, brows
   expect(policy).not.toContain("frame-ancestors 'none'");
   expect(policy).not.toMatch(/(?:^|;)\s*sandbox(?:;|$)/);
   await page.getByRole('button', { name: 'Edit invoice', exact: true }).click();
-  await page.getByLabel('Supplier', { exact: true }).selectOption({ label: 'Kingsway Legal LLP' });
+  await choose(page, 'Supplier', 'Kingsway Legal LLP');
   const number = 'E2E-' + Date.now();
   await page.getByLabel('Invoice number', { exact: true }).fill(number);
   await page.getByRole('button', { name: 'Save changes' }).click();
@@ -180,7 +188,7 @@ test('admin creates and reorders a configurable rule', async ({ page }) => {
   const name = 'E2E rule ' + Date.now();
   await page.getByLabel('Rule name').fill(name);
   await page.getByLabel('Condition 1 value', { exact: true }).fill('999999');
-  await page.getByLabel('Number of approvals').selectOption('2');
+  await choose(page, 'Number of approvals', '2');
   await page.getByRole('button', { name: 'Save rule' }).click();
   await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   await page.getByRole('button', { name: `Move ${name} up`, exact: true }).click();
@@ -244,4 +252,23 @@ test('CSRF and dangerous webhook URLs are rejected', async ({ page }) => {
       })
     ).status(),
   ).toBe(400);
+});
+
+ test('custom dropdown supports keyboard and dismisses without native menus', async ({ page }) => {
+  await login(page);
+  await navigate(page, 'Invoices');
+  const control = page.getByRole('combobox', { name: 'Filter by state', exact: true });
+  await control.focus();
+  await control.press('Enter');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await control.press('End');
+  await control.press('Enter');
+  await expect(control).toHaveAttribute('aria-expanded', 'false');
+  await control.click();
+  await control.press('Escape');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await control.click();
+  await page.getByRole('heading', { name: 'Invoices', exact: true }).click();
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(page.locator('select:visible')).toHaveCount(0);
 });

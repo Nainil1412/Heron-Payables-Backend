@@ -57,6 +57,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/api/**', async (route) => {
     const u = new URL(route.request().url()),
       p = u.pathname;
+    if (p.endsWith('/document')) { await route.fulfill({ path: 'samples/sample-1.pdf', contentType: 'application/pdf' }); return; }
     let body: any = {};
     if (p === '/api/events') {
       await route.fulfill({
@@ -139,7 +140,7 @@ test('invoice correction form preserves precision and required fields', async ({
   await page.getByRole('button', { name: 'Edit invoice', exact: true }).click();
   await expect(page.getByLabel('Subtotal', { exact: true })).toHaveValue('2800.00');
   await expect(page.getByLabel('Total', { exact: true })).toHaveValue('3360.00');
-  await expect(page.getByLabel('Supplier', { exact: true })).toHaveValue('1');
+  await expect(page.getByRole('combobox', { name: 'Supplier', exact: true })).toContainText('Kingsway Legal LLP');
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Invoice summary' })).toBeVisible();
 });
