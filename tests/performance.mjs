@@ -5,7 +5,7 @@ const origin = process.env.TEST_ORIGIN || base;
 const login = await fetch(base + '/api/auth/login', {
   method: 'POST',
   headers: { Origin: origin, 'X-Requested-With': 'Heron', 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email: 'admin@northstar.test', password: 'HeronDemo!2026' }),
+  body: JSON.stringify({ email: 'admin@yopmail.com', password: 'HeronDemo!2026' }),
 });
 assert.equal(login.status, 200, 'Demo login must succeed');
 const cookie = login.headers.get('set-cookie').split(';')[0];

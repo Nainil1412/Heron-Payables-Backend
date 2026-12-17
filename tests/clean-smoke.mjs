@@ -5,7 +5,7 @@ assert.equal((await fetch(base + '/health/ready')).status, 200);
 const login = await fetch(base + '/api/auth/login', {
   method: 'POST',
   headers: { Origin: base, 'X-Requested-With': 'Heron', 'Content-Type': 'application/json' },
-  body: JSON.stringify({ email: 'clerk@northstar.test', password: 'HeronDemo!2026' }),
+  body: JSON.stringify({ email: 'clerk@yopmail.com', password: 'HeronDemo!2026' }),
 });
 assert.equal(login.status, 200);
 const cookie = login.headers.get('set-cookie').split(';')[0];

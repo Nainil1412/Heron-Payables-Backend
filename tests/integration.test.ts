@@ -65,7 +65,7 @@ beforeAll(async () => {
   for (const role of ['admin', 'clerk', 'approver', 'approver2']) {
     agents[role] = request.agent(app);
     const r = await post(role, '/auth/login', {
-      email: `${role}@northstar.test`,
+      email: `${role}@yopmail.com`,
       password: 'HeronDemo!2026',
     });
     expect(r.status).toBe(200);
@@ -98,7 +98,7 @@ describe('authentication and tenant isolation', () => {
       .post('/api/auth/login')
       .set('Origin', config.APP_ORIGIN)
       .set('X-Requested-With', 'Heron')
-      .send({ email: 'clerk@northstar.test', password: 'HeronDemo!2026' });
+      .send({ email: 'clerk@yopmail.com', password: 'HeronDemo!2026' });
     expect(r.headers['set-cookie']![0]).toContain('HttpOnly');
     expect(r.headers['set-cookie']![0]).toContain('SameSite=Strict');
   });
@@ -336,7 +336,7 @@ describe('additional business boundaries', () => {
     const i = await get(id, 'admin');
     expect(
       i.approvals.find(
-        (a: any) => a.user_id === users.find((u) => u.email === 'approver@northstar.test').id,
+        (a: any) => a.user_id === users.find((u) => u.email === 'approver@yopmail.com').id,
       ).decision,
     ).toBe('approve');
     expect((await action(id, 'approve', 'admin')).body.state).toBe('Approved');

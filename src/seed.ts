@@ -106,6 +106,10 @@ await tx(async (db) => {
   for (const [index, name] of ['Northstar Studio', 'Juniper Group'].entries()) {
     const [existing] = await rows('SELECT id FROM organisations WHERE name=?', [name], db);
     if (existing) {
+      for (const label of ['admin', 'clerk', 'approver', 'approver2'])
+        await run('UPDATE users SET email=? WHERE org_id=? AND email=?',
+          [`${label}${index ? '.juniper' : ''}@yopmail.com`, existing.id,
+           `${label}@${index ? 'juniper' : 'northstar'}.test`], db);
       console.log(`${name} already seeded`);
       continue;
     }
@@ -127,7 +131,7 @@ await tx(async (db) => {
         [
           org,
           full,
-          `${label}@${index ? 'juniper' : 'northstar'}.test`,
+          `${label}${index ? '.juniper' : ''}@yopmail.com`,
           password,
           role,
           'Europe/London',
@@ -265,7 +269,7 @@ await tx(async (db) => {
       await audit(db, org, 'seed', 'invoice', i.insertId, 'seeded', { state });
     }
     console.log(
-      `Seeded ${name}; logins: admin/clerk/approver/approver2@${index ? 'juniper' : 'northstar'}.test; password: HeronDemo!2026`,
+      `Seeded ${name}; logins: admin/clerk/approver/approver2${index ? '.juniper' : ''}@yopmail.com; password: HeronDemo!2026`,
     );
   }
 });

@@ -6,7 +6,7 @@ async function setup(page: Page, role = 'Clerk') {
     id: 2,
     name: 'Jamie Chen',
     role,
-    email: 'clerk@northstar.test',
+    email: 'clerk@yopmail.com',
     timezone: 'UTC',
     active: 1,
   };

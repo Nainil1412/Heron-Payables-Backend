@@ -32,7 +32,7 @@ for (const role of ['admin', 'clerk', 'approver']) {
   test(`${role} uses custom dropdowns on every accessible page`, async ({ page }) => {
     const response = await page.request.post('/api/auth/login', {
       headers: { Origin: origin, 'X-Requested-With': 'Heron' },
-      data: { email: `${role}@northstar.test`, password: 'HeronDemo!2026' },
+      data: { email: `${role}@yopmail.com`, password: 'HeronDemo!2026' },
     });
     expect(response.ok()).toBeTruthy();
     await page.goto('/');

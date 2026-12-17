@@ -26,7 +26,7 @@ async function fixture(page: Page) {
   await page.goto('/');
 }
 async function signIn(page: Page, role: string) {
-  await page.getByLabel('Email address').fill(role + '@northstar.test');
+  await page.getByLabel('Email address').fill(role + '@yopmail.com');
   await page.getByLabel('Password', { exact: true }).fill('HeronDemo!2026');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'A little clarity.' })).toBeVisible();

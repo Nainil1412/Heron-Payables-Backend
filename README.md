@@ -27,10 +27,10 @@ Password for every demo user: **`HeronDemo!2026`**.
 
 | Role | Northstar Studio | Juniper Group |
 |---|---|---|
-| Admin | admin@northstar.test | admin@juniper.test |
-| Clerk | clerk@northstar.test | clerk@juniper.test |
-| Approver | approver@northstar.test | approver@juniper.test |
-| Second Approver | approver2@northstar.test | approver2@juniper.test |
+| Admin | admin@yopmail.com | admin.juniper@yopmail.com |
+| Clerk | clerk@yopmail.com | clerk.juniper@yopmail.com |
+| Approver | approver@yopmail.com | approver.juniper@yopmail.com |
+| Second Approver | approver2@yopmail.com | approver2.juniper@yopmail.com |
 
 Create API keys separately in each organisation: sign in as its Admin → **API keys → Create API key**. Choose read-only or read-write and copy the secret immediately; only a hash is stored. Revoke keys from that screen.
 

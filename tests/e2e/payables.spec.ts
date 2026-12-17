@@ -9,7 +9,7 @@ async function login(page: Page, role = 'admin', org = 'northstar') {
   await page.goto('/');
   await page.getByRole('heading', { name: /Welcome back|A little clarity/ }).waitFor();
   if (await page.getByRole('heading', { name: 'Welcome back' }).isVisible()) {
-    await page.getByLabel('Email address').fill(`${role}@${org}.test`);
+    await page.getByLabel('Email address').fill(`${role}${org === 'juniper' ? '.juniper' : ''}@yopmail.com`);
     await page.getByLabel('Password', { exact: true }).fill('HeronDemo!2026');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   }
@@ -166,7 +166,7 @@ test('supplier create, hidden bank details and change notification', async ({ pa
       (m: any) =>
         m.Subject === subject &&
         m.Snippet.includes(name) &&
-        m.To.some((to: any) => to.Address === 'admin@northstar.test'),
+        m.To.some((to: any) => to.Address === 'admin@yopmail.com'),
     );
   };
   await expect.poll(() => delivered('Supplier bank details added')).toBe(true);

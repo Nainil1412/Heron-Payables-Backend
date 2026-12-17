@@ -13,7 +13,7 @@ const users = [
     id: 1,
     name: 'Alex Morgan',
     role: 'Admin',
-    email: 'admin@northstar.test',
+    email: 'admin@yopmail.com',
     timezone: 'Europe/London',
     active: 1,
   },
@@ -21,7 +21,7 @@ const users = [
     id: 2,
     name: 'Jamie Chen',
     role: 'Clerk',
-    email: 'clerk@northstar.test',
+    email: 'clerk@yopmail.com',
     timezone: 'UTC',
     active: 1,
   },
@@ -159,7 +159,7 @@ test('custom inline validation replaces native browser popups', async ({ page })
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Enter a valid email address.');
   await expect(page.locator('form')).toHaveAttribute('novalidate', '');
-  await page.getByLabel('Email address').fill('admin@northstar.test');
+  await page.getByLabel('Email address').fill('admin@yopmail.com');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Password is required.');
   expect(requests).toBe(0);
