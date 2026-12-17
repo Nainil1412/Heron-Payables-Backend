@@ -1,5 +1,7 @@
 # Heron Payables Backend and Full-Stack Submission
 
+[![CI](https://github.com/Nainil1412/Heron-Payables-Backend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nainil1412/Heron-Payables-Backend/actions/workflows/ci.yml)
+
 A multi-organisation accounts-payable application: local PDF extraction, configurable approvals, payment scheduling, partner API, live collaboration, reports, and an auditable history.
 
 Frontend source: [Heron-Payables-Frontend](https://github.com/Nainil1412/Heron-Payables-Frontend). This repository is the full-system entrypoint: Docker builds the pinned public frontend source automatically; no host Node, make, or Git executable is required for startup from a downloaded checkout.
@@ -137,6 +139,6 @@ Versioned schema migrations run as a startup dependency and are recorded with ch
 - Optional additions included: webhook delivery log, processing-failure inspection/retry. Rule previews, invoice @mentions and a metrics endpoint are not included.
 - Local Compose uses explicit demo secrets and local email capture. Production configuration requires unique encryption/cursor secrets and secure cookies. Use HTTPS, AWS S3 encryption/private bucket policies, real SMTP, private managed MySQL/Redis, secret management, backups, restricted egress and monitoring before handling real financial data. This repository does not claim an external penetration test or formal compliance certification.
 
-Frontend build revision: `ef74f520ac476d025cfc66787ff9400c148fc019`. To develop both repositories side by side, use `FRONTEND_CONTEXT=../Heron-Payables-Frontend docker compose up -d --build --wait`.
+Frontend build revision: `945f99e93973c3108c83b47ea9f697b8ae7dd4e8`. To develop both repositories side by side, use `FRONTEND_CONTEXT=../Heron-Payables-Frontend docker compose up -d --build --wait`.
 
 Final UI additions: shared custom dropdowns and inline field validation across roles, one-click invoice filter reset, authenticated PDF rendering, favicon, modal background scroll locking, fresh-login dashboard reset and page persistence on refresh.

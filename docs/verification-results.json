@@ -1,8 +1,8 @@
 {
   "date": "2026-12-17",
   "unit_tests": 154,
-  "integration_tests": 56,
-  "playwright_tests": 56,
+  "integration_tests": 57,
+  "playwright_tests": 58,
   "dependency_vulnerabilities": 0,
   "scale": {
     "invoice_count": 200230,
@@ -17,8 +17,8 @@
   "custom_validation": "Desktop/mobile inline-validation tests passed",
   "fresh_install": "empty-volume Docker startup, seed, upload and extraction passed",
   "playwright_real": 24,
-  "playwright_mocked": 32,
-  "frontend_commit": "ef74f520ac476d025cfc66787ff9400c148fc019",
+  "playwright_mocked": 34,
+  "frontend_commit": "945f99e93973c3108c83b47ea9f697b8ae7dd4e8",
   "demo_email_domain": "yopmail.com",
   "timezones": "All browser-supported canonical IANA zones, UTC and saved timezone aliases"
 }

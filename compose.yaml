@@ -143,7 +143,7 @@ services:
       retries: 10
   web:
     build:
-      context: ${FRONTEND_CONTEXT:-https://github.com/Nainil1412/Heron-Payables-Frontend.git#ef74f520ac476d025cfc66787ff9400c148fc019}
+      context: ${FRONTEND_CONTEXT:-https://github.com/Nainil1412/Heron-Payables-Frontend.git#945f99e93973c3108c83b47ea9f697b8ae7dd4e8}
     ports:
       - '127.0.0.1:${WEB_PORT:-8088}:80'
     depends_on:

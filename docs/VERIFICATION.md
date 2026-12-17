@@ -6,9 +6,9 @@ Backend source/tests and frontend TypeScript checks and production builds pass. 
 
 ## Integration and browser checks
 
-**56 integration tests** pass against real MySQL, Redis and S3-compatible storage. They cover tenant/role isolation, sessions/CSRF, approvals/concurrency, API keys, upload boundaries and pre-buffer quotas, migrations, job fencing and eight simultaneous SSE connections with ninth-connection rejection and cleanup.
+**57 integration tests** pass against real MySQL, Redis and S3-compatible storage. They cover tenant/role isolation, sessions/CSRF, approvals/concurrency, API keys, upload boundaries and pre-buffer quotas, migrations, job fencing and eight simultaneous SSE connections with ninth-connection rejection and cleanup.
 
-**56 Playwright tests** pass across desktop and mobile Chromium. Twenty-four checks exercise the real Docker application; 32 explicitly mock responses for UI, custom validation, draft/reconnect races, personal timezone, confidence display and keyboard focus. Supplier notification delivery is checked against Mailpit. Tests use disposable/demo data and only reset demo login-rate counters.
+**58 Playwright tests** pass across desktop and mobile Chromium. Twenty-four checks exercise the real Docker application; 34 explicitly mock responses for UI, custom validation, draft/reconnect races, personal timezone, confidence display and keyboard focus. Supplier notification delivery is checked against Mailpit. Tests use disposable/demo data and only reset demo login-rate counters.
 
 ## Fresh installation and scale
 
@@ -29,3 +29,7 @@ All roles use the shared custom dropdown. Shared fields show custom inline valid
 The final local browser verification used exact-lock host-built frontend assets in nginx after the Docker dependency download stalled. Earlier empty-volume Docker-only startup passed; the final pinned GitHub CI result is the separate release gate for a clean Linux build.
 
 Timezone controls share the custom dropdown and enumerate all canonical IANA zones supported by the browser, with UTC and the saved timezone retained. Personal preferences, organisation settings and user administration all use the same control.
+
+Missing test-document references were repaired without deleting invoice history. New integration fixtures use stored sample PDFs, and missing objects return 404 without storage internals. Query changes retain the visible list while new results arrive; a delayed-response browser regression verifies the table does not disappear.
+
+A complete clean Ubuntu 24.04 GitHub run passed for revision 5e93fe0: https://github.com/Nainil1412/Heron-Payables-Backend/actions/runs/49998790402 . The latest branch check remains visible in GitHub Actions and the README badge.

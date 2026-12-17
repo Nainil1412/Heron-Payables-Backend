@@ -210,3 +210,30 @@ test('clear invoice filters resets every filter and restores default sorting', a
     await expect(page.getByRole('combobox', { name, exact: true })).toContainText(text);
   await expect(page.getByRole('button', { name: 'Clear filters', exact: true })).toBeDisabled();
 });
+
+test('filter changes retain the visible invoice list while results refresh', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'A little clarity.' })).toBeVisible();
+  const navigation = page.getByRole('button', { name: 'Open navigation' });
+  if (await navigation.isVisible()) await navigation.click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Invoices', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'KL-3307', exact: true })).toBeVisible();
+  let release!: () => void;
+  let started!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  const requestStarted = new Promise<void>(resolve => { started = resolve; });
+  await page.route('**/api/invoices?**', async route => {
+    if (new URL(route.request().url()).searchParams.get('search') !== 'Kingsway') return route.fallback();
+    started();
+    await gate;
+    await route.fulfill({ json: { items: [invoice], next_cursor: null } });
+  });
+  try {
+    await page.getByRole('textbox', { name: 'Search invoices' }).fill('Kingsway');
+    await requestStarted;
+    await expect(page.getByText('Updating invoices…', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'KL-3307', exact: true })).toBeVisible();
+    await expect(page.getByText('Loading invoices…', { exact: true })).toHaveCount(0);
+  } finally { release(); }
+  await expect(page.getByText('Updating invoices…', { exact: true })).toHaveCount(0);
+});
