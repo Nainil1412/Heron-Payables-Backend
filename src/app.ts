@@ -77,7 +77,15 @@ app.post('/api/auth/login', async (req, res) => {
   }
   const [u] = await rows('SELECT * FROM users WHERE email=?', [b.email]);
   const valid = passwordVerify(b.password, u?.password ?? dummyHash);
-  if (!u || !u.active || !valid) throw new HttpError(401, 'Invalid email or password');
+  // Always verify a real or dummy hash before returning a field-specific failure.
+  if (!u || !u.active) {
+    res.status(401).json({ error: 'Email is invalid.', field: 'email' });
+    return;
+  }
+  if (!valid) {
+    res.status(401).json({ error: 'Password is invalid.', field: 'password' });
+    return;
+  }
   const raw = token();
   await run(
     'INSERT INTO sessions(token,user_id,expires_at) VALUES (?,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 12 HOUR))',

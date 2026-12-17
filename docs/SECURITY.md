@@ -30,3 +30,5 @@ For production, terminate HTTPS at a trusted ingress, set APP_ORIGIN exactly, ke
 Audit records are application-append-only; database operators can still modify them. For tamper-resistant retention, export audit events to separately controlled immutable storage. The application has no public account-registration or password-recovery endpoint. An Admin provisions users with strong initial passwords. Add identity-provider/MFA and a secure recovery flow for a production deployment where required.
 
 Automated checks lower risk but do not establish that software is free of vulnerabilities. See the README for reproducible test commands and the verification report for actual results.
+
+The requested field-specific sign-in messages distinguish an unknown email from an incorrect password. This reveals account existence; identical HTTP status codes, constant-cost dummy-password verification and rate limits remain in place. Use a generic credential error if account-enumeration resistance is required in production.

@@ -73,7 +73,11 @@ beforeAll(async () => {
   users = (await agents.admin!.get('/api/manage/users')).body;
   const me = (await agents.admin!.get('/api/me')).body;
   organisation = me.org_id;
-  supplier = (await agents.admin!.get('/api/manage/suppliers')).body[0].id;
+  const createdSupplier = await post('admin', '/manage/suppliers', {
+    name: 'Integration supplier ' + crypto.randomUUID(), iban: 'GB82WEST12345698765432',
+  });
+  expect(createdSupplier.status).toBe(201);
+  supplier = createdSupplier.body.id;
   const [other] = await rows('SELECT id FROM invoices WHERE org_id<>? LIMIT 1', [organisation]);
   otherInvoice = other.id;
 }, 30000);
@@ -102,13 +106,20 @@ describe('authentication and tenant isolation', () => {
     expect(r.headers['set-cookie']![0]).toContain('HttpOnly');
     expect(r.headers['set-cookie']![0]).toContain('SameSite=Strict');
   });
-  it('does not reveal whether an email exists', async () => {
+  it('returns an email field error without creating a session', async () => {
     const r = await post('admin', '/auth/login', {
       email: 'absent@example.com',
       password: 'wrong',
     });
     expect(r.status).toBe(401);
-    expect(r.body.error).toBe('Invalid email or password');
+    expect(r.body).toMatchObject({ error: 'Email is invalid.', field: 'email' });
+    expect(r.headers['set-cookie']).toBeUndefined();
+  });
+  it('returns a password field error without creating a session', async () => {
+    const r = await post('admin', '/auth/login', { email: 'admin@yopmail.com', password: 'wrong-password' });
+    expect(r.status).toBe(401);
+    expect(r.body).toMatchObject({ error: 'Password is invalid.', field: 'password' });
+    expect(r.headers['set-cookie']).toBeUndefined();
   });
   it('blocks CSRF writes', async () =>
     expect(
@@ -745,6 +756,7 @@ describe('runtime recovery contracts', () => {
     );
     const server = createServer(app);
     const controllers: AbortController[] = [];
+    const readers: ReadableStreamDefaultReader<Uint8Array>[] = [];
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address() as { port: number };
@@ -757,6 +769,10 @@ describe('runtime recovery contracts', () => {
           signal: c.signal,
         });
         expect(response.status).toBe(200);
+        const reader = response.body!.getReader();
+        readers.push(reader);
+        expect(new TextDecoder().decode((await reader.read()).value)).toContain('event: connected');
+        expect(await redis.zcard(`live-connections:${organisation}:${u.insertId}`)).toBe(n + 1);
       }
       const rejected = await fetch(`http://127.0.0.1:${address.port}/api/events`, {
         headers: { Cookie: 'heron_session=' + raw },
@@ -765,6 +781,7 @@ describe('runtime recovery contracts', () => {
       expect(rejected.headers.get('retry-after')).toBe('15');
     } finally {
       for (const c of controllers) c.abort();
+      for (const reader of readers) reader.releaseLock();
       server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));
       for (let n = 0; n < 20; n++) {
