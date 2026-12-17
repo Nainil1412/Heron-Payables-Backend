@@ -141,6 +141,19 @@ test('invoice correction form preserves precision and required fields', async ({
   await expect(page.getByLabel('Subtotal', { exact: true })).toHaveValue('2800.00');
   await expect(page.getByLabel('Total', { exact: true })).toHaveValue('3360.00');
   await expect(page.getByRole('combobox', { name: 'Supplier', exact: true })).toContainText('Kingsway Legal LLP');
+  let saves = 0;
+  page.on('request', request => { if (request.method() === 'PATCH' && new URL(request.url()).pathname === '/api/invoices/42') saves++; });
+  const supplier = page.getByRole('combobox', { name: 'Supplier', exact: true });
+  await supplier.click();
+  await page.getByRole('option', { name: 'Link a supplier', exact: true }).click();
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click();
+  await expect(supplier).toHaveAccessibleDescription(/Supplier is required\./);
+  await expect(supplier).toHaveAttribute('aria-invalid', 'true');
+  await expect(supplier).toBeFocused();
+  expect(saves).toBe(0);
+  await supplier.click();
+  await page.getByRole('option', { name: 'Kingsway Legal LLP', exact: true }).click();
+  await expect(supplier).not.toHaveAttribute('aria-invalid', 'true');
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Invoice summary' })).toBeVisible();
 });
@@ -157,10 +170,43 @@ test('custom inline validation replaces native browser popups', async ({ page })
   await page.goto('/');
   await page.getByLabel('Email address').fill('invalid-email');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Enter a valid email address.');
+  await expect(page.getByLabel('Email address')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Email address')).toHaveAccessibleDescription('Enter a valid email address.');
+  await expect(page.getByLabel('Password', { exact: true })).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('.field-error')).toHaveCount(1);
   await expect(page.locator('form')).toHaveAttribute('novalidate', '');
   await page.getByLabel('Email address').fill('admin@yopmail.com');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Password is required.');
+  await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Password', { exact: true })).toHaveAccessibleDescription('Password is required.');
+  await expect(page.getByLabel('Email address')).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('.field-error')).toHaveCount(1);
   expect(requests).toBe(0);
+});
+
+test('clear invoice filters resets every filter and restores default sorting', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'A little clarity.' })).toBeVisible();
+  const menu = page.getByRole('button', { name: 'Open navigation' });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Invoices', exact: true }).click();
+  const select = async (name: string, option: string) => {
+    await page.getByRole('combobox', { name, exact: true }).click();
+    await page.getByRole('option', { name: option, exact: true }).click();
+  };
+  await page.getByRole('textbox', { name: 'Search invoices' }).fill('Kingsway');
+  await select('Filter by state', 'Paid');
+  await select('Filter by supplier', 'Kingsway Legal LLP');
+  await select('Filter by approver', 'Alex Morgan');
+  await select('Sort invoices', 'Amount');
+  await select('Sort direction', 'Ascending');
+  await page.getByLabel('From date').fill('2026-01-01');
+  await page.getByLabel('To date').fill('2026-12-31');
+  await page.getByRole('button', { name: 'Clear filters', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Search invoices' })).toHaveValue('');
+  await expect(page.getByLabel('From date')).toHaveValue('');
+  await expect(page.getByLabel('To date')).toHaveValue('');
+  for (const [name, text] of [['Filter by state', 'All statuses'], ['Filter by supplier', 'All suppliers'], ['Filter by approver', 'All approvers'], ['Sort invoices', 'Newest added'], ['Sort direction', 'Descending']])
+    await expect(page.getByRole('combobox', { name, exact: true })).toContainText(text);
+  await expect(page.getByRole('button', { name: 'Clear filters', exact: true })).toBeDisabled();
 });

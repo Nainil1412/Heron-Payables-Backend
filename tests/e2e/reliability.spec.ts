@@ -230,6 +230,11 @@ test('modal traps keyboard focus and restores the trigger on Escape', async ({ p
   const trigger = page.getByRole('button', { name: 'Your profile' });
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: 'Your profile' });
+  await expect(page.locator('body')).toHaveCSS('position', 'fixed');
+  const lockedY = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(2, 2);
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(lockedY);
   const first = dialog.getByRole('button', { name: 'Close dialog' }),
     last = dialog.getByRole('button', { name: 'Save your timezone' });
   await expect(first).toBeFocused();
@@ -239,6 +244,7 @@ test('modal traps keyboard focus and restores the trigger on Escape', async ({ p
   await expect(first).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveCSS('position', 'fixed');
   await expect(trigger).toBeFocused();
 });
 for (const role of ['Clerk', 'Approver'])

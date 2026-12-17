@@ -137,4 +137,4 @@ Versioned schema migrations run as a startup dependency and are recorded with ch
 - Optional additions included: webhook delivery log, processing-failure inspection/retry. Rule previews, invoice @mentions and a metrics endpoint are not included.
 - Local Compose uses explicit demo secrets and local email capture. Production configuration requires unique encryption/cursor secrets and secure cookies. Use HTTPS, AWS S3 encryption/private bucket policies, real SMTP, private managed MySQL/Redis, secret management, backups, restricted egress and monitoring before handling real financial data. This repository does not claim an external penetration test or formal compliance certification.
 
-Frontend build revision: `5072097f8fe96dca9dbdeb8323fda2c43a5d73ca`. To develop both repositories side by side, use `FRONTEND_CONTEXT=../Heron-Payables-Frontend docker compose up -d --build --wait`.
+Frontend build revision: `e639dc0674bba7159ec88ed2a5310225194fbc07`. To develop both repositories side by side, use `FRONTEND_CONTEXT=../Heron-Payables-Frontend docker compose up -d --build --wait`.
