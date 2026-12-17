@@ -8,6 +8,7 @@ import { redis } from '../src/middleware/auth.js';
 import { config } from '../src/config/environment.js';
 const agents: Record<string, ReturnType<typeof request.agent>> = {};
 let users: any[], supplier: number, organisation: number, otherInvoice: number;
+let fixtureDocumentKey: string;
 const post = (role: string, url: string, data: any) =>
   agents[role]!.post('/api' + url)
     .set('Origin', config.APP_ORIGIN)
@@ -33,7 +34,7 @@ async function fixture(extra: Record<string, any> = {}) {
     total: 10000,
     category: 'Other',
     processing: 'complete',
-    document_key: 'test.pdf',
+    document_key: fixtureDocumentKey,
     ...extra,
   };
   const r = await run(
@@ -73,6 +74,12 @@ beforeAll(async () => {
   users = (await agents.admin!.get('/api/manage/users')).body;
   const me = (await agents.admin!.get('/api/me')).body;
   organisation = me.org_id;
+  const [seedDocument] = await rows(
+    'SELECT document_key FROM invoices WHERE org_id=? AND document_key LIKE ? ORDER BY id LIMIT 1',
+    [organisation, `${organisation}/seed/%`],
+  );
+  expect(seedDocument).toBeDefined();
+  fixtureDocumentKey = seedDocument.document_key;
   const createdSupplier = await post('admin', '/manage/suppliers', {
     name: 'Integration supplier ' + crypto.randomUUID(), iban: 'GB82WEST12345698765432',
   });
@@ -261,6 +268,22 @@ describe('invoice workflow and concurrency', () => {
     expect((await post('approver', '/invoices', {})).status).toBe(403));
 });
 describe('administration and API security', () => {
+  it('serves real fixture PDFs and reports a missing document without exposing storage details', async () => {
+    const id = await fixture();
+    try {
+      const document = await agents.admin!.get(`/api/invoices/${id}/document`);
+      expect(document.status).toBe(200);
+      expect(document.headers['content-type']).toContain('application/pdf');
+      expect(Buffer.from(document.body).subarray(0, 5).toString()).toBe('%PDF-');
+      await run('UPDATE invoices SET document_key=? WHERE id=?',
+        [`${organisation}/missing-${crypto.randomUUID()}.pdf`, id]);
+      const missing = await agents.admin!.get(`/api/invoices/${id}/document`);
+      expect(missing.status).toBe(404);
+      expect(missing.body).toEqual({ error: 'The original PDF is unavailable. Contact your administrator.' });
+    } finally {
+      await run('DELETE FROM invoices WHERE id=?', [id]);
+    }
+  });
   it('never returns bank data to Clerks', async () => {
     const r = await agents.clerk!.get('/api/manage/suppliers');
     expect(r.status).toBe(200);

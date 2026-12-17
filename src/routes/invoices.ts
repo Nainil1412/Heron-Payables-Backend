@@ -97,14 +97,24 @@ invoiceRouter.get('/:id/history', async (req, res) => {
 });
 invoiceRouter.get('/:id/document', async (req, res) => {
   const i = await invoice(req.actor, id(req));
-  const o = await getObject(i.document_key);
+  const o = await getObject(i.document_key).catch((error: unknown) => {
+    const storageError = error as { name?: string; $metadata?: { httpStatusCode?: number } };
+    if (storageError?.name === 'NoSuchKey' || storageError?.$metadata?.httpStatusCode === 404)
+      throw new HttpError(404, 'The original PDF is unavailable. Contact your administrator.');
+    throw error;
+  });
   res.set({
     'Content-Type': 'application/pdf',
     'Content-Disposition': `inline; filename="invoice-${i.id}.pdf"`,
     'Cache-Control': 'private, no-store',
     'Content-Security-Policy': "default-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none';",
   });
-  (o.Body as any).pipe(res);
+  const body = o.Body as NodeJS.ReadableStream;
+  body.once('error', () => res.destroy());
+  res.once('close', () => {
+    if ('destroy' in body && typeof body.destroy === 'function') body.destroy();
+  });
+  body.pipe(res);
 });
 const edit = z.object({
   version: z.number().int().positive(),
