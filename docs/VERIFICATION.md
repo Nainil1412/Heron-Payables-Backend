@@ -1,0 +1,23 @@
+# Verification — 17 December 2026
+
+## Build and unit checks
+
+Backend source/tests and frontend TypeScript checks and production builds pass. All **154 unit tests** pass, including real PDF parsing, worker ownership/deadlines, migrations, object storage and SSE leases/backpressure. The standalone backend was checked again after repository separation. Dependency auditing reports **zero known vulnerabilities**.
+
+## Integration and browser checks
+
+**55 integration tests** pass against real MySQL, Redis and S3-compatible storage. They cover tenant/role isolation, sessions/CSRF, approvals/concurrency, API keys, upload boundaries and pre-buffer quotas, migrations, job fencing and eight simultaneous SSE connections with ninth-connection rejection and cleanup.
+
+**38 Playwright tests** pass across desktop and mobile Chromium. Sixteen checks exercise the real Docker application; 22 explicitly mock responses for UI, custom validation, draft/reconnect races, personal timezone, confidence display and keyboard focus. Supplier notification delivery is checked against Mailpit. Tests use disposable/demo data and only reset demo login-rate counters.
+
+## Fresh installation and scale
+
+A separate stack with empty database/storage volumes passed startup, migrations, repeatable seed, PDF upload and local extraction. This exposed and fixed a MySQL readiness race: readiness now requires an authenticated TCP query against the application database.
+
+The final indexed schema previously loaded 200,000 additional invoices in 10.9 seconds. Latest measurements: 200,230 dated invoices, first page 10 ms, next page 8 ms, reports 1,004 ms; a 21,385,731-byte CSV with 200,240 rows was ready in 2,038 ms. CSV includes undated invoices excluded by date-filtered reports. These are local measurements, not hardware-independent guarantees.
+
+## Environment and limits
+
+Verification uses macOS/Apple Silicon and Linux containers, Node 24 and Docker Compose. Ubuntu 24.04 GitHub Actions is configured; its actual result must be checked separately. This does not establish a direct clean x86_64/Engine 27 machine run. Security evidence consists of automated checks, dependency audit and source review, not an independent penetration test. Production infrastructure, secret rotation, backups, retention and monitoring remain deployment responsibilities described in SECURITY.md.
+
+The frontend and backend are published separately. The backend is the full-system Docker entrypoint and pins the frontend source revision. Optional rule previews, invoice mentions and a metrics endpoint are outside the delivered scope.

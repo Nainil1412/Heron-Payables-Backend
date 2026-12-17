@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-17",
+  "unit_tests": 154,
+  "integration_tests": 55,
+  "playwright_tests": 38,
+  "dependency_vulnerabilities": 0,
+  "scale": {
+    "invoice_count": 200230,
+    "list_ms": 10,
+    "next_page_ms": 8,
+    "reports_ms": 1004,
+    "export_ready_ms": 2038,
+    "csv_bytes": 21385731,
+    "csv_rows": 200240
+  },
+  "structure": "Standalone frontend/backend repositories; reusable frontend shared components",
+  "custom_validation": "Desktop/mobile inline-validation tests passed",
+  "fresh_install": "empty-volume Docker startup, seed, upload and extraction passed"
+}

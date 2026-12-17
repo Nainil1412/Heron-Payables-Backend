@@ -1,0 +1,30 @@
+{
+  "checked_on": "2026-12-17",
+  "archive_name": "pratical-heron-payables (1).zip",
+  "files": [
+    {
+      "archive_entry": "pratical-heron-payables/README.md",
+      "repository_path": "docs/BRIEF.md",
+      "sha256": "a15704cae42e739425d1b0ac92666202ca8368ccccf4de3aeab09f315bac695a",
+      "identical": true
+    },
+    {
+      "archive_entry": "pratical-heron-payables/samples/sample-1.pdf",
+      "repository_path": "samples/sample-1.pdf",
+      "sha256": "b712ca1b2cac945b5cd57fb4848b133608ad179a44225b4c66aee98920709135",
+      "identical": true
+    },
+    {
+      "archive_entry": "pratical-heron-payables/samples/sample-2.pdf",
+      "repository_path": "samples/sample-2.pdf",
+      "sha256": "cf2e8af837211c482ea231d6bfe4e8a0b34e758ffd3d5c10b0bbe2447013f2b7",
+      "identical": true
+    },
+    {
+      "archive_entry": "pratical-heron-payables/samples/sample-3.pdf",
+      "repository_path": "samples/sample-3.pdf",
+      "sha256": "4ab60674b4a99c00c1a39f89c64ea0eaa81557dc5c52d1748a794915c3caba2e",
+      "identical": true
+    }
+  ]
+}

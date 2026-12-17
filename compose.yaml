@@ -1,0 +1,194 @@
+name: heron
+x-api: &api
+  build:
+    context: .
+    target: api
+  environment: &environment
+    DATABASE_URL: mysql://heron:${MYSQL_PASSWORD:-heron_local}@mysql:3306/heron
+    REDIS_URL: redis://redis:6379
+    S3_ENDPOINT: http://minio:9000
+    S3_BUCKET: heron
+    S3_REGION: us-east-1
+    S3_FORCE_PATH_STYLE: 'true'
+    AWS_ACCESS_KEY_ID: ${MINIO_USER:-heronlocal}
+    AWS_SECRET_ACCESS_KEY: ${MINIO_PASSWORD:-heronlocal-secret}
+    SMTP_HOST: mailpit
+    SMTP_PORT: 1025
+    APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8088}
+    ENCRYPTION_KEY: ${ENCRYPTION_KEY:-53f9a061c38fc834ec3d44b526515fa166831672401e2b19f85b18b82598fe66}
+    CURSOR_SECRET: ${CURSOR_SECRET:-local-development-cursor-secret-change-me}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    NODE_ENV: ${NODE_ENV:-development}
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    storage-init:
+      condition: service_completed_successfully
+    migrate:
+      condition: service_completed_successfully
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:mode=1777,size=512m
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  healthcheck:
+    test:
+      [
+        CMD,
+        node,
+        -e,
+        "fetch('http://localhost:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+      ]
+    interval: 10s
+    timeout: 5s
+    retries: 15
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: heron
+      MYSQL_USER: heron
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-heron_local}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-root-only}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          CMD-SHELL,
+          'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h127.0.0.1 -uheron heron -e "SELECT 1" --silent',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, 'yes']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  minio:
+    build:
+      context: .
+      dockerfile: infra/minio.Dockerfile
+    command: server /data --console-address ':9001'
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:-heronlocal}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-heronlocal-secret}
+    volumes:
+      - object-data:/data
+    ports:
+      - '127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001'
+    restart: unless-stopped
+  storage-init:
+    build:
+      context: .
+      target: api
+    environment: *environment
+    depends_on:
+      - minio
+    command:
+      [
+        node,
+        --input-type=module,
+        -e,
+        "import {ensureBucket} from './dist/infrastructure/object-storage.js'; for(let n=0;n<60;n++){try{await ensureBucket();process.exit(0)}catch(e){await new Promise(r=>setTimeout(r,2000))}} process.exit(1)",
+      ]
+    restart: 'no'
+  migrate:
+    build:
+      context: .
+      target: api
+    environment: *environment
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: [node, dist/migrate.js]
+    restart: 'no'
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - '127.0.0.1:${MAILPIT_PORT:-8025}:8025'
+    restart: unless-stopped
+  api1:
+    <<: *api
+  api2:
+    <<: *api
+  worker:
+    <<: *api
+    command: [node, dist/worker.js]
+    stop_grace_period: 75s
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "const fs=require('fs');try{process.exit(Date.now()-fs.statSync('/tmp/heron-worker-heartbeat').mtimeMs<60000?0:1)}catch{process.exit(1)}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  web:
+    build:
+      context: ${FRONTEND_CONTEXT:-https://github.com/Nainil1412/Heron-Payables-Frontend.git#9030086e5a4a86b354382d5454f831c25868e3d3}
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8088}:80'
+    depends_on:
+      api1:
+        condition: service_healthy
+      api2:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+  seed:
+    <<: *api
+    command: [node, dist/seed.js]
+    profiles: [tools]
+    restart: 'no'
+    healthcheck:
+      disable: true
+  test:
+    <<: *api
+    build:
+      context: .
+      target: test
+    command: [npm, test]
+    profiles: [tools]
+    restart: 'no'
+    healthcheck:
+      disable: true
+  e2e:
+    build:
+      context: .
+      target: e2e
+    profiles: [tools]
+    environment:
+      BASE_URL: http://localhost:8088
+      TEST_ORIGIN: http://localhost:8088
+      MAILPIT_URL: http://mailpit:8025
+      REDIS_URL: redis://redis:6379
+      RESET_TEST_LOGIN_LIMITS: 'true'
+    volumes:
+      - ./test-results:/app/test-results
+      - ./playwright-report:/app/playwright-report
+    depends_on:
+      - web
+
+volumes:
+  mysql-data:
+  redis-data:
+  object-data:
