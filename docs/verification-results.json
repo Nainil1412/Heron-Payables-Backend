@@ -1,8 +1,8 @@
 {
   "date": "2026-12-17",
   "unit_tests": 154,
-  "integration_tests": 55,
-  "playwright_tests": 38,
+  "integration_tests": 56,
+  "playwright_tests": 56,
   "dependency_vulnerabilities": 0,
   "scale": {
     "invoice_count": 200230,
@@ -15,5 +15,9 @@
   },
   "structure": "Standalone frontend/backend repositories; reusable frontend shared components",
   "custom_validation": "Desktop/mobile inline-validation tests passed",
-  "fresh_install": "empty-volume Docker startup, seed, upload and extraction passed"
+  "fresh_install": "empty-volume Docker startup, seed, upload and extraction passed",
+  "playwright_real": 24,
+  "playwright_mocked": 32,
+  "frontend_commit": "e639dc0674bba7159ec88ed2a5310225194fbc07",
+  "demo_email_domain": "yopmail.com"
 }

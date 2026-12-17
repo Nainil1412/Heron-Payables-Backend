@@ -4,23 +4,23 @@ Source: byte-identical attached ZIP README, verified 17 December 2026. This regi
 
 | Functionality | Implementation | Acceptance evidence | Current verification |
 |---|---|---|---|
-| [Authentication and users](../plan/01-authentication-and-users.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Organisation isolation and role permissions](../plan/02-organisations-and-permissions.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Suppliers and protected bank details](../plan/03-suppliers-and-bank-details.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Invoice upload and private document storage](../plan/04-invoice-upload-and-storage.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Local PDF extraction and confidence](../plan/05-local-pdf-extraction.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Invoice review, search, list and document detail](../plan/06-invoice-review-and-list.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Invoice lifecycle and approvals](../plan/07-workflow-and-approvals.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Configurable approval rules](../plan/08-approval-rules.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Currencies, rates and precise money](../plan/09-currencies-and-money.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Terms, due dates, scheduling and payment recording](../plan/10-payment-terms-and-payments.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Live updates, viewer presence and edit conflicts](../plan/11-live-updates-and-presence.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Partner API, keys and OpenAPI](../plan/12-public-api-and-api-keys.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Webhooks, signatures and delivery history](../plan/13-webhooks.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Email notifications](../plan/14-email-notifications.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Reports and asynchronous CSV exports](../plan/15-reports-and-csv-exports.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Audit history and historical navigation](../plan/16-audit-history.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
-| [Organisation settings and personal preferences](../plan/17-organisation-settings.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Final regression run required |
+| [Authentication and users](../plan/01-authentication-and-users.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Organisation isolation and role permissions](../plan/02-organisations-and-permissions.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Suppliers and protected bank details](../plan/03-suppliers-and-bank-details.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Invoice upload and private document storage](../plan/04-invoice-upload-and-storage.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Local PDF extraction and confidence](../plan/05-local-pdf-extraction.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Invoice review, search, list and document detail](../plan/06-invoice-review-and-list.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Invoice lifecycle and approvals](../plan/07-workflow-and-approvals.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Configurable approval rules](../plan/08-approval-rules.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Currencies, rates and precise money](../plan/09-currencies-and-money.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Terms, due dates, scheduling and payment recording](../plan/10-payment-terms-and-payments.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Live updates, viewer presence and edit conflicts](../plan/11-live-updates-and-presence.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Partner API, keys and OpenAPI](../plan/12-public-api-and-api-keys.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Webhooks, signatures and delivery history](../plan/13-webhooks.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Email notifications](../plan/14-email-notifications.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Reports and asynchronous CSV exports](../plan/15-reports-and-csv-exports.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Audit history and historical navigation](../plan/16-audit-history.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
+| [Organisation settings and personal preferences](../plan/17-organisation-settings.md) | Source mapped in plan | Unit/integration/browser acceptance mapped in plan | Regression passed; see verification limits |
 
 ## Technical and delivery requirements
 

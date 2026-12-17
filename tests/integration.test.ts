@@ -757,6 +757,7 @@ describe('runtime recovery contracts', () => {
     const server = createServer(app);
     const controllers: AbortController[] = [];
     const readers: ReadableStreamDefaultReader<Uint8Array>[] = [];
+    const streams: Response[] = [];
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address() as { port: number };
@@ -769,6 +770,7 @@ describe('runtime recovery contracts', () => {
           signal: c.signal,
         });
         expect(response.status).toBe(200);
+        streams.push(response);
         const reader = response.body!.getReader();
         readers.push(reader);
         expect(new TextDecoder().decode((await reader.read()).value)).toContain('event: connected');
@@ -777,6 +779,7 @@ describe('runtime recovery contracts', () => {
       const rejected = await fetch(`http://127.0.0.1:${address.port}/api/events`, {
         headers: { Cookie: 'heron_session=' + raw },
       });
+      expect(streams).toHaveLength(8);
       expect(rejected.status).toBe(429);
       expect(rejected.headers.get('retry-after')).toBe('15');
     } finally {

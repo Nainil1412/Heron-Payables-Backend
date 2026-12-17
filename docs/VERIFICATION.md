@@ -6,9 +6,9 @@ Backend source/tests and frontend TypeScript checks and production builds pass. 
 
 ## Integration and browser checks
 
-**55 integration tests** pass against real MySQL, Redis and S3-compatible storage. They cover tenant/role isolation, sessions/CSRF, approvals/concurrency, API keys, upload boundaries and pre-buffer quotas, migrations, job fencing and eight simultaneous SSE connections with ninth-connection rejection and cleanup.
+**56 integration tests** pass against real MySQL, Redis and S3-compatible storage. They cover tenant/role isolation, sessions/CSRF, approvals/concurrency, API keys, upload boundaries and pre-buffer quotas, migrations, job fencing and eight simultaneous SSE connections with ninth-connection rejection and cleanup.
 
-**38 Playwright tests** pass across desktop and mobile Chromium. Sixteen checks exercise the real Docker application; 22 explicitly mock responses for UI, custom validation, draft/reconnect races, personal timezone, confidence display and keyboard focus. Supplier notification delivery is checked against Mailpit. Tests use disposable/demo data and only reset demo login-rate counters.
+**56 Playwright tests** pass across desktop and mobile Chromium. Twenty-four checks exercise the real Docker application; 32 explicitly mock responses for UI, custom validation, draft/reconnect races, personal timezone, confidence display and keyboard focus. Supplier notification delivery is checked against Mailpit. Tests use disposable/demo data and only reset demo login-rate counters.
 
 ## Fresh installation and scale
 
@@ -21,3 +21,9 @@ The final indexed schema previously loaded 200,000 additional invoices in 10.9 s
 Verification uses macOS/Apple Silicon and Linux containers, Node 24 and Docker Compose. Ubuntu 24.04 GitHub Actions is configured; its actual result must be checked separately. This does not establish a direct clean x86_64/Engine 27 machine run. Security evidence consists of automated checks, dependency audit and source review, not an independent penetration test. Production infrastructure, secret rotation, backups, retention and monitoring remain deployment responsibilities described in SECURITY.md.
 
 The frontend and backend are published separately. The backend is the full-system Docker entrypoint and pins the frontend source revision. Optional rule previews, invoice mentions and a metrics endpoint are outside the delivered scope.
+
+## Final UI regression
+
+All roles use the shared custom dropdown. Shared fields show custom inline validation with accessible descriptions and clear errors on edits. Fresh login opens the dashboard; authenticated refresh preserves the current page. Clear filters resets all invoice filters, sorting and pagination. PDF.js renders authenticated documents through a bundled worker; worker modules are served with JavaScript MIME types. Shared modals lock background scrolling, retain internal scrolling and restore focus/page position. Demo logins use Yopmail addresses; email capture remains local Mailpit.
+
+The final local browser verification used exact-lock host-built frontend assets in nginx after the Docker dependency download stalled. Earlier empty-volume Docker-only startup passed; the final pinned GitHub CI result is the separate release gate for a clean Linux build.

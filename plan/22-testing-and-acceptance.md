@@ -2,7 +2,7 @@
 
 ## Historical baseline
 
-The 17 December regression passed 154 unit/security tests, 55 integration tests and 38 desktop/mobile Playwright checks. Sixteen browser checks exercise the real application; 22 explicitly mock HTTP responses for UI and reliability scenarios. See docs/VERIFICATION.md for environment and limits.
+The 17 December regression passed 154 unit/security tests, 56 integration tests and 56 desktop/mobile Playwright checks. Twenty-four browser checks exercise the real application; 32 explicitly mock HTTP responses for UI and reliability scenarios. See docs/VERIFICATION.md for environment and limits.
 
 ## Layers
 
