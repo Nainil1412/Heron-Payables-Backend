@@ -252,7 +252,8 @@ for (const role of ['Clerk', 'Approver'])
     const state = await setup(page, role);
     await page.getByRole('button', { name: 'Your profile' }).click();
     await expect(page.getByRole('heading', { name: 'Organisation preferences' })).toHaveCount(0);
-    await page.getByLabel('Timezone for activity timestamps').fill('Asia/Kolkata');
+    await page.getByRole('combobox', { name: 'Timezone for activity timestamps' }).click();
+    await page.getByRole('option', { name: 'Asia/Kolkata', exact: true }).click();
     await page.getByRole('button', { name: 'Save your timezone' }).click();
     await expect.poll(() => state.timezoneWrites).toBe(1);
     expect(state.me.timezone).toBe('Asia/Kolkata');

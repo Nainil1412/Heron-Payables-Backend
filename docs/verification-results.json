@@ -18,6 +18,7 @@
   "fresh_install": "empty-volume Docker startup, seed, upload and extraction passed",
   "playwright_real": 24,
   "playwright_mocked": 32,
-  "frontend_commit": "e639dc0674bba7159ec88ed2a5310225194fbc07",
-  "demo_email_domain": "yopmail.com"
+  "frontend_commit": "ef74f520ac476d025cfc66787ff9400c148fc019",
+  "demo_email_domain": "yopmail.com",
+  "timezones": "All browser-supported canonical IANA zones, UTC and saved timezone aliases"
 }
